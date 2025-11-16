@@ -70,6 +70,7 @@ def embed_chunks(chunks):
         embeddings.append(resp.data[0].embedding)
     return embeddings
 
+
 def ingest_to_qdrant(chunks, embeddings, metadata):
     # Create collection if it doesn't exist
     if COLLECTION_NAME not in [c.name for c in client.get_collections().collections]:
@@ -87,6 +88,13 @@ def ingest_to_qdrant(chunks, embeddings, metadata):
             payload={"text": chunk, **metadata[idx]}
         ))
     client.upsert(collection_name=COLLECTION_NAME, points=points)
+
+
+def count_words(text):
+    """
+    Count the number of words in a given text.
+    """
+    return len(text.split())
 
 
 def main():
@@ -116,3 +124,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Example usage of the new feature
+    example_text = "This is a simple example text to count words."
+    print(f"Word count: {count_words(example_text)}")
