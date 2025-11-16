@@ -16,11 +16,13 @@ COLLECTION_NAME = "rag_demo"
 client = QdrantClient(QDRANT_URL)
 openai_client = OpenAI(api_key=OPENAI_API_KEY)
 
+
 def parse_html(path):
     with open(path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f, "html.parser")
         text = soup.get_text(separator=" ", strip=True)
     return text
+
 
 def parse_pdf(path):
     text = ""
@@ -28,6 +30,7 @@ def parse_pdf(path):
         for page in pdf.pages:
             text += page.extract_text() + "\n"
     return text
+
 
 def chunk_text(text, chunk_size=100):
     """
@@ -70,12 +73,16 @@ def embed_chunks(chunks):
         embeddings.append(resp.data[0].embedding)
     return embeddings
 
+
 def ingest_to_qdrant(chunks, embeddings, metadata):
     # Create collection if it doesn't exist
     if COLLECTION_NAME not in [c.name for c in client.get_collections().collections]:
         client.create_collection(
             COLLECTION_NAME,
-            vectors_config=models.VectorParams(size=len(embeddings[0]), distance="Cosine")
+            vectors_config=models.VectorParams(
+                size=len(embeddings[0]),
+                distance="Cosine"
+            )
         )
     points = []
     for idx, (chunk, emb) in enumerate(zip(chunks, embeddings)):
@@ -102,7 +109,10 @@ def main():
             continue
         chunks = chunk_text(text)
         embeddings = embed_chunks(chunks)
-        metadata = [{"source": os.path.basename(f), "chunk_idx": i} for i in range(len(chunks))]
+        metadata = [
+            {"source": os.path.basename(f), "chunk_idx": i}
+            for i in range(len(chunks))
+        ]
         all_chunks.extend(chunks)
         all_embeddings.extend(embeddings)
         all_metadata.extend(metadata)
@@ -113,6 +123,7 @@ def main():
         print(f"Ingested {len(all_chunks)} chunks into Qdrant.")
     else:
         print("No supported files found for ingestion.")
+
 
 if __name__ == "__main__":
     main()

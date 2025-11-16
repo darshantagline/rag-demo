@@ -16,10 +16,12 @@ openai_client = OpenAI(api_key=OPENAI_API_KEY)
 
 app = FastAPI()
 
+
 class Chunk(BaseModel):
     text: str
     source: str
     chunk_idx: int
+
 
 @app.get("/api/rag")
 def rag_search(question: str = Query(...)):
@@ -44,3 +46,6 @@ def rag_search(question: str = Query(...)):
             "chunk_idx": payload["chunk_idx"]
         })
     return JSONResponse(content={"retrieved_chunks": retrieved})
+
+
+print("FastAPI server is starting...")
